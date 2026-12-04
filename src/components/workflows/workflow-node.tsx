@@ -47,42 +47,42 @@ export function WorkflowNode({ data }: NodeProps) {
 
   const borderStyle =
     nodeData.status === "completed"
-      ? "border-emerald-500/50 bg-slate-900/95"
+      ? "border-[#21C78A]/45 bg-[#101725]/95 shadow-[0_8px_24px_-12px_rgba(33,199,138,0.35)]"
       : nodeData.status === "running"
-        ? "border-cyan-400/70 bg-slate-900/95 shadow-lg shadow-cyan-500/15"
+        ? "border-[#65B7FF]/70 bg-[#151F30]/95 shadow-[0_8px_28px_-10px_rgba(57,133,255,0.45)]"
         : nodeData.status === "waiting_for_approval"
-          ? "border-amber-500/60 bg-slate-900/95"
+          ? "border-[#F2B84B]/60 bg-[#151F30]/95"
           : nodeData.status === "failed"
-            ? "border-red-500/70 bg-red-950/30"
-            : "border-slate-700/80 bg-slate-900/90";
+            ? "border-[#F16F75]/70 bg-[#1d1219]/95"
+            : "border-[#6592D6]/20 bg-[#101725]/90";
 
   return (
     <div
-      className={`w-56 rounded-xl border p-3 text-left shadow-md transition-colors ${borderStyle}`}
+      className={`w-58 rounded-2xl border p-3.5 text-left transition-all duration-200 ${borderStyle}`}
     >
       <Handle
         type="target"
         position={Position.Left}
-        className="!h-2.5 !w-2.5 !border-slate-700 !bg-slate-400"
+        className="!h-2.5 !w-2.5 !border-[#6592D6]/50 !bg-[#65B7FF]"
       />
 
       <div className="flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-          <Icon className="h-3.5 w-3.5 text-blue-400" />
+        <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#9AA9BD]">
+          <Icon className="h-3.5 w-3.5 text-[#65B7FF]" />
           {NODE_TYPE_LABELS[nodeData.nodeType]}
         </span>
         {nodeData.duration && (
-          <span className="inline-flex items-center gap-1 font-mono text-[10px] text-slate-400">
+          <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[#9AA9BD] tabular-nums">
             <Clock className="h-2.5 w-2.5" />
             {nodeData.duration}
           </span>
         )}
       </div>
 
-      <p className="mt-1.5 font-mono text-xs font-semibold text-white truncate">
+      <p className="mt-1.5 truncate font-mono text-xs font-semibold text-[#F4F7FC]">
         {nodeData.actionName}
       </p>
-      <p className="mt-0.5 line-clamp-2 text-[11px] text-slate-400">
+      <p className="mt-0.5 line-clamp-2 text-[11px] leading-relaxed text-[#9AA9BD]">
         {nodeData.description}
       </p>
 
@@ -91,7 +91,7 @@ export function WorkflowNode({ data }: NodeProps) {
       </div>
 
       {nodeData.errorMessage && (
-        <div className="mt-2 rounded-md border border-red-500/40 bg-red-950/60 px-2 py-1 text-[10px] text-red-200 line-clamp-2">
+        <div className="mt-2 rounded-lg border border-[#F16F75]/40 bg-[#F16F75]/12 px-2 py-1 text-[10px] text-[#F16F75] line-clamp-2">
           {nodeData.errorMessage}
         </div>
       )}
@@ -99,7 +99,7 @@ export function WorkflowNode({ data }: NodeProps) {
       <Handle
         type="source"
         position={Position.Right}
-        className="!h-2.5 !w-2.5 !border-slate-700 !bg-slate-400"
+        className="!h-2.5 !w-2.5 !border-[#6592D6]/50 !bg-[#65B7FF]"
       />
     </div>
   );

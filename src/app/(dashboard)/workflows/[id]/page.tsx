@@ -4,13 +4,20 @@ import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Play, Loader2, RefreshCw } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { WorkflowGraph } from "@/components/workflows/workflow-graph";
 import { ApprovalGateCard } from "@/components/command-center/approval-gate-card";
 import { ExecutionResults } from "@/components/command-center/execution-results";
 import { WorkflowStatusBadge } from "@/components/shared/status-badge";
+import { formatDurationMs } from "@/lib/utils";
 import type {
   ApprovalRecord,
   Profile,
@@ -56,7 +63,9 @@ export default function WorkflowDetailPage({
       })
       .catch((err) => {
         if (!active) return;
-        setError(err instanceof Error ? err.message : "Failed to load workflow");
+        setError(
+          err instanceof Error ? err.message : "Failed to load workflow"
+        );
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -176,7 +185,9 @@ export default function WorkflowDetailPage({
               onClick={reloadWorkflow}
               disabled={loading}
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
+              />
               Refresh
             </Button>
             {workflow?.status === "pending" && (
@@ -199,14 +210,14 @@ export default function WorkflowDetailPage({
       />
 
       {error && (
-        <div className="rounded-xl border border-red-500/40 bg-red-950/30 p-4 text-xs text-red-200">
+        <div className="rounded-xl border border-[#F16F75]/40 bg-[#F16F75]/10 p-4 text-xs text-[#F16F75]">
           {error}
         </div>
       )}
 
       {workflow && (
         <>
-          <Card className="border-slate-800/80">
+          <Card>
             <CardHeader>
               <div className="flex flex-wrap items-center gap-2">
                 <CardTitle>Persisted Workflow DAG</CardTitle>
@@ -228,8 +239,38 @@ export default function WorkflowDetailPage({
                 {workflow.execution_plan.explanation}
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="space-y-4">
               <WorkflowGraph workflow={workflow} steps={steps} />
+
+              {steps.length > 0 && (
+                <div className="space-y-2 border-t border-[#6592D6]/15 pt-4">
+                  <p className="text-xs font-semibold text-[#F4F7FC]">
+                    Execution Step Timeline
+                  </p>
+                  <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                    {steps.map((step) => (
+                      <div
+                        key={step.id}
+                        className="rounded-xl border border-[#6592D6]/15 bg-[#080B12]/70 p-3 text-xs"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono font-semibold text-[#65B7FF]">
+                            {step.step_order}. {step.action_name}
+                          </span>
+                          <WorkflowStatusBadge status={step.status} />
+                        </div>
+                        <p className="mt-1 text-[11px] text-[#9AA9BD]">
+                          Duration:{" "}
+                          {formatDurationMs(
+                            step.started_at,
+                            step.completed_at
+                          ) ?? "—"}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </CardContent>
           </Card>
 

@@ -2,12 +2,14 @@
 
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { motion, AnimatePresence } from "motion/react";
 import { Search, RefreshCw, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import {
   Table,
   TableBody,
@@ -122,11 +124,11 @@ function TransactionsContent() {
         }
       />
 
-      <Card className="border-slate-800/80">
+      <Card>
         <CardContent className="p-4">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             <div className="relative lg:col-span-2">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#66768D]" />
               <Input
                 value={search}
                 onChange={(e) => {
@@ -134,7 +136,7 @@ function TransactionsContent() {
                   setPage(1);
                 }}
                 placeholder="Search reference, customer, or failure reason..."
-                className="pl-9"
+                className="h-9 pl-9 text-xs"
               />
             </div>
 
@@ -189,7 +191,7 @@ function TransactionsContent() {
                   setPage(1);
                 }}
                 placeholder="Min ₹"
-                className="w-24"
+                className="h-9 w-24 text-xs"
                 aria-label="Minimum INR amount"
               />
             </div>
@@ -198,12 +200,12 @@ function TransactionsContent() {
       </Card>
 
       {error && (
-        <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-xs text-red-300">
+        <div className="rounded-xl border border-[#F16F75]/40 bg-[#F16F75]/10 p-4 text-xs text-[#F16F75]">
           {error}
         </div>
       )}
 
-      <Card className="border-slate-800/80">
+      <Card>
         <CardContent className="p-0">
           <Table>
             <TableHeader>
@@ -221,13 +223,19 @@ function TransactionsContent() {
             <TableBody>
               {loading && transactions.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={8} className="py-10 text-center text-slate-400">
+                  <TableCell
+                    colSpan={8}
+                    className="py-10 text-center text-[#9AA9BD]"
+                  >
                     Loading transactions...
                   </TableCell>
                 </TableRow>
               ) : transactions.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={8} className="py-10 text-center text-slate-400">
+                  <TableCell
+                    colSpan={8}
+                    className="py-10 text-center text-[#9AA9BD]"
+                  >
                     No matching transactions found.
                   </TableCell>
                 </TableRow>
@@ -238,26 +246,34 @@ function TransactionsContent() {
                     onClick={() => setSelectedTx(tx)}
                     className="cursor-pointer"
                   >
-                    <TableCell className="font-mono text-[11px] font-medium text-blue-300">
+                    <TableCell className="font-mono text-[11px] font-medium text-[#65B7FF]">
                       {tx.transaction_reference}
                     </TableCell>
-                    <TableCell className="font-mono text-[11px] text-slate-400">
+                    <TableCell className="font-mono text-[11px] text-[#9AA9BD]">
                       {tx.customer_reference}
                     </TableCell>
-                    <TableCell className="uppercase text-slate-300">
+                    <TableCell className="uppercase text-[#9AA9BD]">
                       {tx.payment_method}
                     </TableCell>
-                    <TableCell className="font-semibold text-white">
+                    <TableCell className="font-semibold text-[#F4F7FC] tabular-nums">
                       {formatINR(tx.amount)}
                     </TableCell>
                     <TableCell>
                       <TransactionStatusBadge status={tx.status} />
                     </TableCell>
-                    <TableCell className="font-mono text-[11px] text-slate-400">
-                      {tx.failure_reason ?? "—"}
+                    <TableCell>
+                      {tx.failure_reason ? (
+                        <Badge variant="secondary" className="font-mono text-[10px]">
+                          {tx.failure_reason}
+                        </Badge>
+                      ) : (
+                        <span className="text-[#66768D]">—</span>
+                      )}
                     </TableCell>
-                    <TableCell className="text-slate-300">{tx.retry_count}</TableCell>
-                    <TableCell className="text-[11px] text-slate-400">
+                    <TableCell className="text-[#9AA9BD] tabular-nums">
+                      {tx.retry_count}
+                    </TableCell>
+                    <TableCell className="text-[11px] text-[#9AA9BD] tabular-nums">
                       {new Date(tx.created_at).toLocaleString("en-IN")}
                     </TableCell>
                   </TableRow>
@@ -266,8 +282,8 @@ function TransactionsContent() {
             </TableBody>
           </Table>
 
-          <div className="flex items-center justify-between border-t border-slate-800/80 px-4 py-3 text-xs text-slate-400">
-            <span>
+          <div className="flex items-center justify-between border-t border-[#6592D6]/15 px-4 py-3 text-xs text-[#9AA9BD]">
+            <span className="tabular-nums">
               Showing {transactions.length} of {total} records (Page {page} of{" "}
               {totalPages})
             </span>
@@ -295,77 +311,97 @@ function TransactionsContent() {
         </CardContent>
       </Card>
 
-      {selectedTx && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs">
-          <div className="h-full w-full max-w-md overflow-y-auto border-l border-slate-800 bg-[#0b1120] p-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-4">
-              <div>
-                <p className="text-xs text-slate-400">Transaction Detail</p>
-                <h2 className="font-mono text-base font-semibold text-white">
-                  {selectedTx.transaction_reference}
-                </h2>
+      <AnimatePresence>
+        {selectedTx && (
+          <div className="fixed inset-0 z-50 flex justify-end">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setSelectedTx(null)}
+              className="fixed inset-0 bg-[#04060b]/75 backdrop-blur-xs"
+            />
+            <motion.div
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="relative z-10 h-full w-full max-w-md overflow-y-auto border-l border-[#6592D6]/20 bg-[#101725] p-6 shadow-2xl"
+            >
+              <div className="flex items-center justify-between border-b border-[#6592D6]/15 pb-4">
+                <div>
+                  <p className="text-xs text-[#9AA9BD]">Transaction Detail</p>
+                  <h2 className="font-mono text-base font-semibold text-[#F4F7FC]">
+                    {selectedTx.transaction_reference}
+                  </h2>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setSelectedTx(null)}
+                  aria-label="Close transaction detail"
+                >
+                  <X className="h-4 w-4" />
+                </Button>
               </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setSelectedTx(null)}
-              >
-                <X className="h-4 w-4" />
-              </Button>
-            </div>
-            <dl className="mt-5 space-y-3 text-xs">
-              <div className="flex justify-between">
-                <dt className="text-slate-400">Amount</dt>
-                <dd className="font-semibold text-white">
-                  {formatINR(selectedTx.amount)} ({selectedTx.currency})
-                </dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-slate-400">Status</dt>
-                <dd>
-                  <TransactionStatusBadge status={selectedTx.status} />
-                </dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-slate-400">Customer</dt>
-                <dd className="font-mono text-slate-200">
-                  {selectedTx.customer_reference}
-                </dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-slate-400">Payment Method</dt>
-                <dd className="uppercase text-slate-200">
-                  {selectedTx.payment_method}
-                </dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-slate-400">Failure Reason</dt>
-                <dd className="font-mono text-slate-200">
-                  {selectedTx.failure_reason ?? "None"}
-                </dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-slate-400">Retry Count</dt>
-                <dd className="text-slate-200">{selectedTx.retry_count}</dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-slate-400">Last Retry</dt>
-                <dd className="text-slate-200">
-                  {selectedTx.last_retry_at
-                    ? new Date(selectedTx.last_retry_at).toLocaleString("en-IN")
-                    : "Never"}
-                </dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-slate-400">Created At</dt>
-                <dd className="text-slate-200">
-                  {new Date(selectedTx.created_at).toLocaleString("en-IN")}
-                </dd>
-              </div>
-            </dl>
+              <dl className="mt-5 space-y-3.5 text-xs">
+                <div className="flex justify-between">
+                  <dt className="text-[#9AA9BD]">Amount</dt>
+                  <dd className="font-semibold text-[#F4F7FC] tabular-nums">
+                    {formatINR(selectedTx.amount)} ({selectedTx.currency})
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-[#9AA9BD]">Status</dt>
+                  <dd>
+                    <TransactionStatusBadge status={selectedTx.status} />
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-[#9AA9BD]">Customer</dt>
+                  <dd className="font-mono text-[#F4F7FC]">
+                    {selectedTx.customer_reference}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-[#9AA9BD]">Payment Method</dt>
+                  <dd className="uppercase text-[#F4F7FC]">
+                    {selectedTx.payment_method}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-[#9AA9BD]">Failure Reason</dt>
+                  <dd className="font-mono text-[#F2B84B]">
+                    {selectedTx.failure_reason ?? "None"}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-[#9AA9BD]">Retry Count</dt>
+                  <dd className="text-[#F4F7FC] tabular-nums">
+                    {selectedTx.retry_count}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-[#9AA9BD]">Last Retry</dt>
+                  <dd className="text-[#F4F7FC]">
+                    {selectedTx.last_retry_at
+                      ? new Date(selectedTx.last_retry_at).toLocaleString(
+                          "en-IN"
+                        )
+                      : "Never"}
+                  </dd>
+                </div>
+                <div className="flex justify-between">
+                  <dt className="text-[#9AA9BD]">Created At</dt>
+                  <dd className="text-[#F4F7FC]">
+                    {new Date(selectedTx.created_at).toLocaleString("en-IN")}
+                  </dd>
+                </div>
+              </dl>
+            </motion.div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -374,7 +410,7 @@ export default function TransactionsPage() {
   return (
     <Suspense
       fallback={
-        <div className="py-10 text-center text-xs text-slate-400">
+        <div className="py-10 text-center text-xs text-[#9AA9BD]">
           Loading transactions...
         </div>
       }

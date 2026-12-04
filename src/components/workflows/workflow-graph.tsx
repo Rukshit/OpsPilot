@@ -2,12 +2,7 @@
 
 import "@xyflow/react/dist/style.css";
 import { useMemo } from "react";
-import {
-  ReactFlow,
-  Background,
-  Controls,
-  MiniMap,
-} from "@xyflow/react";
+import { ReactFlow, Background, Controls, MiniMap } from "@xyflow/react";
 import { WorkflowNode } from "@/components/workflows/workflow-node";
 import { buildWorkflowGraph } from "@/components/workflows/graph-builder";
 import type { WorkflowRecord, WorkflowStepRecord } from "@/types/opspilot";
@@ -25,7 +20,7 @@ interface WorkflowGraphProps {
 export function WorkflowGraph({
   workflow,
   steps,
-  heightClassName = "h-[320px]",
+  heightClassName = "h-[330px]",
 }: WorkflowGraphProps) {
   const { nodes, edges } = useMemo(
     () => buildWorkflowGraph(workflow, steps),
@@ -34,7 +29,7 @@ export function WorkflowGraph({
 
   return (
     <div
-      className={`${heightClassName} w-full overflow-hidden rounded-xl border border-slate-800 bg-[#070b15]`}
+      className={`${heightClassName} w-full overflow-hidden rounded-2xl border border-[#6592D6]/20 bg-[#080B12]`}
     >
       <ReactFlow
         nodes={nodes}
@@ -46,12 +41,12 @@ export function WorkflowGraph({
         nodesDraggable={false}
         nodesConnectable={false}
       >
-        <Background color="#1e293b" gap={20} size={1} />
-        <Controls className="!bg-slate-900 !border-slate-700 [&>button]:!bg-slate-900 [&>button]:!border-slate-700 [&>button]:!text-slate-300" />
+        <Background color="rgba(101, 183, 255, 0.14)" gap={22} size={1} />
+        <Controls className="!bg-[#101725] !border-[#6592D6]/25 [&>button]:!bg-[#101725] [&>button]:!border-[#6592D6]/20 [&>button]:!text-[#9AA9BD]" />
         <MiniMap
-          nodeColor="#3b82f6"
-          maskColor="rgba(6, 10, 19, 0.75)"
-          className="!bg-slate-950 !border-slate-800"
+          nodeColor="#3985FF"
+          maskColor="rgba(8, 11, 18, 0.78)"
+          className="!bg-[#101725] !border-[#6592D6]/20"
         />
       </ReactFlow>
     </div>

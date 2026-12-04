@@ -86,7 +86,7 @@ export function buildWorkflowGraph(
     },
   ];
 
-  const xSpacing = 275;
+  const xSpacing = 278;
   const yCenter = 90;
 
   items.forEach((item, index) => {
@@ -102,19 +102,22 @@ export function buildWorkflowGraph(
       const isRunning = item.data.status === "running";
       const isCompleted = prev.data.status === "completed";
       const isFailed = item.data.status === "failed";
+      const isWaiting = item.data.status === "waiting_for_approval";
       edges.push({
         id: `edge-${prev.id}-${item.id}`,
         source: prev.id,
         target: item.id,
-        animated: isRunning,
+        animated: isRunning || (isCompleted && item.data.status !== "completed" && !isFailed),
         style: {
           stroke: isFailed
-            ? "#ef4444"
+            ? "#F16F75"
             : isCompleted
-              ? "#10b981"
+              ? "#21C78A"
               : isRunning
-                ? "#38bdf8"
-                : "#334155",
+                ? "#65B7FF"
+                : isWaiting
+                  ? "#F2B84B"
+                  : "rgba(101, 146, 214, 0.35)",
           strokeWidth: 2,
         },
       });

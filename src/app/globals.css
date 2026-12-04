@@ -1,26 +1,32 @@
 @import "tailwindcss";
 
 :root {
-  --background: #060a13;
-  --foreground: #f8fafc;
-  --card: #0f172a;
-  --card-foreground: #f8fafc;
-  --popover: #0f172a;
-  --popover-foreground: #f8fafc;
-  --primary: #3b82f6;
+  --background: #080b12;
+  --background-secondary: #101725;
+  --surface-elevated: #151f30;
+  --foreground: #f4f7fc;
+  --foreground-secondary: #9aa9bd;
+  --card: #101725;
+  --card-foreground: #f4f7fc;
+  --popover: #151f30;
+  --popover-foreground: #f4f7fc;
+  --primary: #3985ff;
+  --primary-secondary: #65b7ff;
   --primary-foreground: #ffffff;
-  --secondary: #1e293b;
-  --secondary-foreground: #e2e8f0;
-  --muted: #162033;
-  --muted-foreground: #94a3b8;
-  --accent: #1e293b;
-  --accent-foreground: #f8fafc;
-  --destructive: #ef4444;
+  --secondary: #151f30;
+  --secondary-foreground: #f4f7fc;
+  --muted: #101725;
+  --muted-foreground: #9aa9bd;
+  --accent: #151f30;
+  --accent-foreground: #f4f7fc;
+  --success: #21c78a;
+  --warning: #f2b84b;
+  --destructive: #f16f75;
   --destructive-foreground: #ffffff;
-  --border: #1e293b;
-  --input: #1e293b;
-  --ring: #3b82f6;
-  --radius: 0.75rem;
+  --border: rgba(101, 146, 214, 0.16);
+  --input: rgba(101, 146, 214, 0.2);
+  --ring: #3985ff;
+  --radius: 0.875rem;
 }
 
 @theme inline {
@@ -50,9 +56,38 @@
 
 html,
 body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  background-color: #080b12;
+  color: #f4f7fc;
+  font-family: var(--font-sans);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Restrained architectural grid surface for depth */
+.ops-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(101, 183, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(101, 183, 255, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.ops-surface {
+  background: linear-gradient(180deg, rgba(21, 31, 48, 0.72) 0%, rgba(16, 23, 37, 0.92) 100%);
+  border: 1px solid rgba(101, 146, 214, 0.16);
+  box-shadow:
+    0 1px 0 0 rgba(101, 183, 255, 0.06) inset,
+    0 16px 40px -20px rgba(0, 0, 0, 0.7);
+}
+
+.ops-surface-elevated {
+  background: linear-gradient(180deg, rgba(24, 36, 56, 0.88) 0%, rgba(16, 23, 37, 0.96) 100%);
+  border: 1px solid rgba(101, 183, 255, 0.22);
+  box-shadow:
+    0 1px 0 0 rgba(101, 183, 255, 0.09) inset,
+    0 20px 44px -20px rgba(0, 0, 0, 0.78);
 }
 
 /* Subtle enterprise scrollbar */
@@ -62,14 +97,14 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #060a13;
+  background: #080b12;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
+  background: #1c283d;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: #2b3d5c;
 }

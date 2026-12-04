@@ -98,21 +98,22 @@ export function ExecutionResults({
       }
     | undefined;
 
-  const transactions = (summary.transactions as Transaction[] | undefined) ?? [];
+  const transactions =
+    (summary.transactions as Transaction[] | undefined) ?? [];
   const hasCsvExport = Boolean(summary.hasCsvExport);
 
   if (workflow.status === "failed" && failedStep) {
     return (
-      <Card className="border-red-500/40 bg-red-950/20">
+      <Card className="border-[#F16F75]/45 bg-[#1b1116]/90">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-red-300">
-            <AlertTriangle className="h-4 w-4 text-red-400" />
+          <CardTitle className="flex items-center gap-2 text-[#F16F75]">
+            <AlertTriangle className="h-4 w-4" />
             Workflow Execution Halted at Step: {failedStep.action_name}
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3 text-xs">
-          <p className="text-red-200">{failedStep.error_message}</p>
-          <p className="text-slate-400">
+          <p className="text-[#F4F7FC]">{failedStep.error_message}</p>
+          <p className="text-[#9AA9BD]">
             Completed steps before failure:{" "}
             {((summary.completedSteps as string[]) ?? []).join(" → ") || "None"}
           </p>
@@ -127,7 +128,7 @@ export function ExecutionResults({
               {retrying ? "Retrying Safely..." : "Retry Failed Read/Compute Step"}
             </Button>
           ) : (
-            <p className="text-amber-300">
+            <p className="text-[#F2B84B]">
               This action is not eligible for blind automatic retry to avoid
               duplicate state mutations.
             </p>
@@ -145,63 +146,73 @@ export function ExecutionResults({
     <div className="space-y-5">
       {verification && (
         <div
-          className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4 text-xs ${
+          className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 text-xs ${
             verification.verified
-              ? "border-emerald-500/35 bg-emerald-950/20 text-emerald-200"
-              : "border-red-500/35 bg-red-950/20 text-red-200"
+              ? "border-[#21C78A]/35 bg-[#21C78A]/10 text-[#F4F7FC]"
+              : "border-[#F16F75]/40 bg-[#F16F75]/10 text-[#F16F75]"
           }`}
         >
           <div className="flex items-start gap-2.5">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+            <ShieldCheck
+              className={`mt-0.5 h-4 w-4 shrink-0 ${
+                verification.verified ? "text-[#21C78A]" : "text-[#F16F75]"
+              }`}
+            />
             <div>
               <p className="font-semibold">
                 Independent Backend Verification:{" "}
-                {verification.verified ? "PASSED" : "FAILED"}
+                <span
+                  className={
+                    verification.verified ? "text-[#21C78A]" : "text-[#F16F75]"
+                  }
+                >
+                  {verification.verified ? "PASSED" : "FAILED"}
+                </span>
               </p>
-              <p className="mt-0.5 text-slate-300">{verification.details}</p>
+              <p className="mt-0.5 text-[#9AA9BD]">{verification.details}</p>
             </div>
           </div>
-          <span className="font-mono text-[11px] text-slate-400">
+          <span className="font-mono text-[11px] text-[#9AA9BD] tabular-nums">
             {new Date(verification.checkedAt).toLocaleTimeString("en-IN")}
           </span>
         </div>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="border-slate-800/80">
+        <Card>
           <CardHeader className="pb-1">
-            <CardTitle className="text-xs text-slate-400">
+            <CardTitle className="text-xs text-[#9AA9BD]">
               Matched Records
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-2xl font-semibold text-white">
+          <CardContent className="text-2xl font-semibold text-[#F4F7FC] tabular-nums">
             {Number(summary.matchedCount ?? transactions.length)}
           </CardContent>
         </Card>
 
-        <Card className="border-slate-800/80">
+        <Card>
           <CardHeader className="pb-1">
-            <CardTitle className="text-xs text-slate-400">
+            <CardTitle className="text-xs text-[#9AA9BD]">
               Total INR Volume
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-2xl font-semibold text-white">
+          <CardContent className="text-2xl font-semibold text-[#F4F7FC] tabular-nums">
             {formatINR(Number(summary.totalAmount ?? 0))}
           </CardContent>
         </Card>
 
         {failureRate && (
-          <Card className="border-slate-800/80">
+          <Card>
             <CardHeader className="pb-1">
-              <CardTitle className="text-xs text-slate-400">
+              <CardTitle className="text-xs text-[#9AA9BD]">
                 Failure Percentage
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-semibold text-red-400">
+              <div className="text-2xl font-semibold text-[#F16F75] tabular-nums">
                 {failureRate.failurePercentage}%
               </div>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-[#9AA9BD]">
                 {failureRate.failedCount} failed of {failureRate.totalCount} total
               </p>
             </CardContent>
@@ -209,17 +220,17 @@ export function ExecutionResults({
         )}
 
         {failureAnalysis && (
-          <Card className="border-slate-800/80">
+          <Card>
             <CardHeader className="pb-1">
-              <CardTitle className="text-xs text-slate-400">
+              <CardTitle className="text-xs text-[#9AA9BD]">
                 Top Failure Reason
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="font-mono text-base font-semibold text-amber-300">
+              <div className="font-mono text-base font-semibold text-[#F2B84B]">
                 {failureAnalysis.mostCommonReason ?? "None"}
               </div>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-[#9AA9BD]">
                 {failureAnalysis.distribution[0]?.count ?? 0} occurrences
               </p>
             </CardContent>
@@ -227,18 +238,18 @@ export function ExecutionResults({
         )}
 
         {retrySummary && (
-          <Card className="border-slate-800/80">
+          <Card>
             <CardHeader className="pb-1">
-              <CardTitle className="text-xs text-slate-400">
+              <CardTitle className="text-xs text-[#9AA9BD]">
                 Simulated Retry Outcome
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-xl font-semibold text-emerald-400">
+              <div className="text-xl font-semibold text-[#21C78A] tabular-nums">
                 {retrySummary.recoveredCount} / {retrySummary.attemptedCount}{" "}
                 Recovered
               </div>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-[#9AA9BD]">
                 {retrySummary.stillFailedCount} remained failed
               </p>
             </CardContent>
@@ -247,25 +258,25 @@ export function ExecutionResults({
       </div>
 
       {report && (
-        <Card className="border-slate-800/80">
+        <Card>
           <CardHeader className="flex flex-row items-center justify-between gap-3">
             <div>
               <CardTitle className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-blue-400" />
+                <CheckCircle2 className="h-4 w-4 text-[#65B7FF]" />
                 {report.title}
               </CardTitle>
             </div>
             {hasCsvExport && (
               <a
                 href={`/api/reports/export?workflowId=${workflow.id}`}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-500"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#3985FF] px-3.5 py-2 text-xs font-medium text-white shadow-[0_6px_20px_-6px_rgba(57,133,255,0.5)] hover:bg-[#4c91ff]"
               >
                 <Download className="h-3.5 w-3.5" />
                 Download Verified CSV
               </a>
             )}
           </CardHeader>
-          <CardContent className="text-xs text-slate-300">
+          <CardContent className="text-xs text-[#9AA9BD]">
             {report.summaryText}
           </CardContent>
         </Card>
@@ -280,9 +291,11 @@ export function ExecutionResults({
       )}
 
       {transactions.length > 0 && (
-        <Card className="border-slate-800/80">
+        <Card>
           <CardHeader>
-            <CardTitle>Matched Transaction Records ({transactions.length})</CardTitle>
+            <CardTitle>
+              Matched Transaction Records ({transactions.length})
+            </CardTitle>
           </CardHeader>
           <CardContent className="p-0">
             <Table>
@@ -300,25 +313,27 @@ export function ExecutionResults({
               <TableBody>
                 {transactions.slice(0, 25).map((tx) => (
                   <TableRow key={tx.id}>
-                    <TableCell className="font-mono text-[11px] text-blue-300">
+                    <TableCell className="font-mono text-[11px] text-[#65B7FF]">
                       {tx.transaction_reference}
                     </TableCell>
-                    <TableCell className="font-mono text-[11px] text-slate-400">
+                    <TableCell className="font-mono text-[11px] text-[#9AA9BD]">
                       {tx.customer_reference}
                     </TableCell>
-                    <TableCell className="uppercase text-slate-300">
+                    <TableCell className="uppercase text-[#9AA9BD]">
                       {tx.payment_method}
                     </TableCell>
-                    <TableCell className="font-semibold text-white">
+                    <TableCell className="font-semibold text-[#F4F7FC] tabular-nums">
                       {formatINR(tx.amount)}
                     </TableCell>
                     <TableCell>
                       <TransactionStatusBadge status={tx.status} />
                     </TableCell>
-                    <TableCell className="font-mono text-[11px] text-slate-400">
+                    <TableCell className="font-mono text-[11px] text-[#9AA9BD]">
                       {tx.failure_reason ?? "—"}
                     </TableCell>
-                    <TableCell>{tx.retry_count}</TableCell>
+                    <TableCell className="tabular-nums">
+                      {tx.retry_count}
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>

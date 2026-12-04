@@ -10,31 +10,37 @@ import {
   Tooltip,
   Cell,
 } from "recharts";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import type { FailureReasonPoint } from "@/lib/database/analytics";
 import { formatINR } from "@/lib/utils";
 
 const BAR_COLORS = [
-  "#ef4444",
-  "#f97316",
-  "#f59e0b",
-  "#eab308",
-  "#ec4899",
-  "#8b5cf6",
-  "#64748b",
+  "#F16F75",
+  "#F2B84B",
+  "#3985FF",
+  "#65B7FF",
+  "#21C78A",
+  "#8A9EFF",
+  "#64748B",
 ];
 
 export function FailureChart({
   data,
   title = "Failure Reason Distribution",
-  description = "Aggregated failure counts across database records",
+  description = "Aggregated failure counts across live database records",
 }: {
   data: FailureReasonPoint[];
   title?: string;
   description?: string;
 }) {
   return (
-    <Card className="border-slate-800/80">
+    <Card>
       <CardHeader>
         <CardTitle>{title}</CardTitle>
         <CardDescription>{description}</CardDescription>
@@ -42,7 +48,7 @@ export function FailureChart({
       <CardContent>
         <div className="h-64 w-full">
           {data.length === 0 ? (
-            <div className="flex h-full items-center justify-center text-xs text-slate-500">
+            <div className="flex h-full items-center justify-center text-xs text-[#9AA9BD]">
               No failed transactions in selected range
             </div>
           ) : (
@@ -52,28 +58,32 @@ export function FailureChart({
                 layout="vertical"
                 margin={{ top: 4, right: 20, left: 24, bottom: 4 }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" horizontal={false} />
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke="rgba(101, 146, 214, 0.12)"
+                  horizontal={false}
+                />
                 <XAxis
                   type="number"
-                  tick={{ fill: "#94a3b8", fontSize: 11 }}
-                  axisLine={{ stroke: "#1e293b" }}
+                  tick={{ fill: "#9AA9BD", fontSize: 11 }}
+                  axisLine={{ stroke: "rgba(101, 146, 214, 0.16)" }}
                   tickLine={false}
                 />
                 <YAxis
                   type="category"
                   dataKey="reason"
-                  width={132}
-                  tick={{ fill: "#cbd5e1", fontSize: 10 }}
+                  width={136}
+                  tick={{ fill: "#F4F7FC", fontSize: 10 }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: "#0f172a",
-                    borderColor: "#1e293b",
-                    borderRadius: "0.5rem",
+                    backgroundColor: "#151F30",
+                    borderColor: "rgba(101, 183, 255, 0.25)",
+                    borderRadius: "0.75rem",
                     fontSize: "12px",
-                    color: "#f8fafc",
+                    color: "#F4F7FC",
                   }}
                   formatter={(value, _name, item) => {
                     const point = item?.payload as FailureReasonPoint | undefined;
@@ -83,7 +93,7 @@ export function FailureChart({
                     ];
                   }}
                 />
-                <Bar dataKey="count" radius={[0, 4, 4, 0]}>
+                <Bar dataKey="count" radius={[0, 6, 6, 0]} animationDuration={550}>
                   {data.map((entry, idx) => (
                     <Cell
                       key={entry.reason}

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { motion, AnimatePresence } from "motion/react";
 import {
   Sparkles,
   Play,
@@ -10,6 +11,7 @@ import {
   HelpCircle,
   Ban,
   ArrowUpRight,
+  Cpu,
 } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import {
@@ -26,6 +28,7 @@ import { WorkflowGraph } from "@/components/workflows/workflow-graph";
 import { ApprovalGateCard } from "@/components/command-center/approval-gate-card";
 import { ExecutionResults } from "@/components/command-center/execution-results";
 import { WorkflowStatusBadge } from "@/components/shared/status-badge";
+import { useToast } from "@/components/ui/toast";
 import type {
   AiSource,
   ApprovalRecord,
@@ -46,6 +49,7 @@ const EXAMPLE_COMMANDS = [
 ];
 
 export default function CommandCenterPage() {
+  const { pushToast } = useToast();
   const [instruction, setInstruction] = useState("");
   const [planning, setPlanning] = useState(false);
   const [executing, setExecuting] = useState(false);
@@ -83,9 +87,7 @@ export default function CommandCenterPage() {
         setCurrentUser(meJson.profile ?? null);
         setRecentWorkflows((wfJson.data ?? []).slice(0, 5));
       })
-      .catch(() => {
-        // Ignored cleanly
-      });
+      .catch(() => {});
     return () => {
       active = false;
     };
@@ -99,8 +101,7 @@ export default function CommandCenterPage() {
     }
   }
 
-  async function handlePlan(e: React.FormEvent) {
-    e.preventDefault();
+  async function submitPlanRequest() {
     if (!instruction.trim()) return;
 
     setPlanning(true);
@@ -157,6 +158,11 @@ export default function CommandCenterPage() {
     }
   }
 
+  async function handlePlan(e: React.FormEvent) {
+    e.preventDefault();
+    await submitPlanRequest();
+  }
+
   async function handleExecute() {
     if (!workflow) return;
     setExecuting(true);
@@ -178,6 +184,14 @@ export default function CommandCenterPage() {
       }
       setWorkflow(json.data.workflow);
       setSteps(json.data.steps ?? []);
+      pushToast({
+        tone: json.data.workflow.status === "completed" ? "success" : "error",
+        title:
+          json.data.workflow.status === "completed"
+            ? "Workflow Verified & Completed"
+            : "Workflow Halted",
+        description: `Intent: ${json.data.workflow.intent}`,
+      });
       void refreshRecentWorkflows();
     } catch (err) {
       setError(
@@ -220,6 +234,13 @@ export default function CommandCenterPage() {
           setSteps(wfJson.data.steps ?? []);
         }
       }
+      pushToast({
+        tone: decision === "approved" ? "success" : "info",
+        title:
+          decision === "approved"
+            ? "Approved & Executed"
+            : "Workflow Rejected",
+      });
       void refreshRecentWorkflows();
     } finally {
       setDeciding(false);
@@ -241,6 +262,10 @@ export default function CommandCenterPage() {
       }
       setWorkflow(json.data.workflow);
       setSteps(json.data.steps ?? []);
+      pushToast({
+        tone: "success",
+        title: "Safe Step Recovery Completed",
+      });
     } finally {
       setRetrying(false);
     }
@@ -250,18 +275,25 @@ export default function CommandCenterPage() {
     <div className="space-y-6">
       <PageHeader
         title="AI Command Center"
-        description="Describe an operational goal in natural language. OpsPilot generates an allowlisted workflow plan, validates permissions, and verifies database results."
+        description="Express payment operations goals in natural language. OpsPilot translates intent into allowlisted workflows, checks RBAC, and verifies PostgreSQL outcomes."
       />
 
-      <Card className="border-blue-500/30 bg-gradient-to-b from-slate-900/95 to-slate-950/95">
+      <Card className="ops-surface-elevated border-[#3985FF]/30">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base text-white">
-            <Sparkles className="h-4 w-4 text-blue-400" />
-            Natural-Language Operations Command
-          </CardTitle>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <CardTitle className="flex items-center gap-2 text-base text-[#F4F7FC]">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#3985FF]/40 bg-[#3985FF]/15 text-[#65B7FF]">
+                <Sparkles className="h-3.5 w-3.5" />
+              </span>
+              Natural-Language Operations Command
+            </CardTitle>
+            <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] text-[#9AA9BD]">
+              <Cpu className="h-3.5 w-3.5 text-[#65B7FF]" />
+              Zod + Allowlisted Registry
+            </span>
+          </div>
           <CardDescription>
-            Every generated workflow is constrained to allowlisted server actions,
-            validated with Zod, and persisted to PostgreSQL.
+            Press <kbd className="rounded border border-[#6592D6]/25 bg-[#080B12] px-1.5 py-0.5 font-mono text-[10px] text-[#F4F7FC]">Ctrl+Enter</kbd> or click Generate Workflow Plan to preview the execution DAG before any action runs.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -269,12 +301,18 @@ export default function CommandCenterPage() {
             <Textarea
               value={instruction}
               onChange={(e) => setInstruction(e.target.value)}
+              onKeyDown={(e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+                  e.preventDefault();
+                  void submitPlanRequest();
+                }
+              }}
               placeholder='e.g. "Find all failed transactions today, identify the most common failure reason, calculate the failure percentage and generate a report."'
               rows={3}
               className="text-sm"
             />
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-[#9AA9BD]">
                 {aiSource && (
                   <Badge
                     variant={aiSource === "gemini" ? "default" : "warning"}
@@ -285,7 +323,7 @@ export default function CommandCenterPage() {
                   </Badge>
                 )}
                 {fallbackReason && (
-                  <span className="text-[11px] text-amber-300">
+                  <span className="text-[11px] text-[#F2B84B]">
                     ({fallbackReason})
                   </span>
                 )}
@@ -307,7 +345,7 @@ export default function CommandCenterPage() {
           </form>
 
           <div className="space-y-2 pt-1">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <p className="text-xs font-medium text-[#9AA9BD]">
               Suggested Operational Commands
             </p>
             <div className="flex flex-wrap gap-2">
@@ -316,7 +354,7 @@ export default function CommandCenterPage() {
                   key={cmd}
                   type="button"
                   onClick={() => setInstruction(cmd)}
-                  className="rounded-lg border border-slate-800 bg-slate-900/70 px-2.5 py-1.5 text-left text-xs text-slate-300 transition-colors hover:border-blue-500/40 hover:bg-slate-800 hover:text-white cursor-pointer"
+                  className="rounded-xl border border-[#6592D6]/20 bg-[#080B12]/70 px-3 py-1.5 text-left text-xs text-[#9AA9BD] transition-all hover:border-[#3985FF]/45 hover:bg-[#151F30] hover:text-[#F4F7FC] cursor-pointer"
                 >
                   {cmd}
                 </button>
@@ -325,8 +363,8 @@ export default function CommandCenterPage() {
           </div>
 
           {recentWorkflows.length > 0 && (
-            <div className="space-y-1.5 border-t border-slate-800/80 pt-3">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <div className="space-y-1.5 border-t border-[#6592D6]/15 pt-3">
+              <p className="text-xs font-medium text-[#9AA9BD]">
                 Recent Persisted Commands
               </p>
               <div className="flex flex-wrap gap-2">
@@ -334,7 +372,7 @@ export default function CommandCenterPage() {
                   <Link
                     key={rw.id}
                     href={`/workflows/${rw.id}`}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-slate-800 bg-slate-950/70 px-2.5 py-1 text-[11px] text-slate-300 hover:border-slate-700 hover:text-white"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#6592D6]/18 bg-[#080B12]/70 px-2.5 py-1 text-[11px] text-[#9AA9BD] transition-colors hover:border-[#65B7FF]/40 hover:text-[#F4F7FC]"
                   >
                     <span className="max-w-[220px] truncate">
                       {rw.original_instruction}
@@ -348,67 +386,96 @@ export default function CommandCenterPage() {
         </CardContent>
       </Card>
 
-      {error && (
-        <div className="flex items-start gap-2.5 rounded-xl border border-red-500/40 bg-red-950/30 p-4 text-xs text-red-200">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
-          <div>
-            <p className="font-semibold">Operation Blocked or Failed</p>
-            <p className="mt-0.5">{error}</p>
-          </div>
-        </div>
-      )}
-
-      {clarification && (
-        <Card className="border-amber-500/40 bg-amber-950/15">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-amber-200">
-              <HelpCircle className="h-4 w-4 text-amber-400" />
-              Clarification Required
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2 text-xs text-amber-100">
-            <p className="font-medium">{clarification.question}</p>
-            <p className="text-amber-200/75">{clarification.explanation}</p>
-          </CardContent>
-        </Card>
-      )}
-
-      {unsupported && (
-        <Card className="border-red-500/40 bg-red-950/15">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-red-200">
-              <Ban className="h-4 w-4 text-red-400" />
-              Unsupported Instruction
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2.5 text-xs text-slate-300">
-            <p className="text-red-200">{unsupported.reason}</p>
+      <AnimatePresence mode="wait">
+        {error && (
+          <motion.div
+            key="cc-error"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            className="flex items-start gap-2.5 rounded-2xl border border-[#F16F75]/45 bg-[#F16F75]/12 p-4 text-xs text-[#F16F75]"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <div>
-              <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                Supported Allowlisted Actions
+              <p className="font-semibold text-[#F4F7FC]">
+                Operation Blocked or Failed
               </p>
-              <div className="flex flex-wrap gap-1.5">
-                {unsupported.supportedActions.map((act) => (
-                  <span
-                    key={act}
-                    className="rounded border border-slate-800 bg-slate-900 px-2 py-0.5 font-mono text-[11px] text-slate-300"
-                  >
-                    {act}
-                  </span>
-                ))}
-              </div>
+              <p className="mt-0.5">{error}</p>
             </div>
-          </CardContent>
-        </Card>
-      )}
+          </motion.div>
+        )}
+
+        {clarification && (
+          <motion.div
+            key="cc-clarification"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+          >
+            <Card className="border-[#F2B84B]/45 bg-[#1b1710]/90">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-[#F2B84B]">
+                  <HelpCircle className="h-4 w-4" />
+                  Clarification Required
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2 text-xs text-[#F4F7FC]">
+                <p className="font-medium">{clarification.question}</p>
+                <p className="text-[#9AA9BD]">{clarification.explanation}</p>
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
+
+        {unsupported && (
+          <motion.div
+            key="cc-unsupported"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+          >
+            <Card className="border-[#F16F75]/45 bg-[#1b1116]/90">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-[#F16F75]">
+                  <Ban className="h-4 w-4" />
+                  Unsupported Instruction
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2.5 text-xs text-[#9AA9BD]">
+                <p className="text-[#F4F7FC]">{unsupported.reason}</p>
+                <div>
+                  <p className="mb-1.5 text-[11px] font-semibold text-[#9AA9BD]">
+                    Supported Allowlisted Actions
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {unsupported.supportedActions.map((act) => (
+                      <span
+                        key={act}
+                        className="rounded-lg border border-[#6592D6]/20 bg-[#080B12] px-2 py-0.5 font-mono text-[11px] text-[#65B7FF]"
+                      >
+                        {act}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {workflow && (
-        <div className="space-y-5">
-          <Card className="border-slate-800/90">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.25 }}
+          className="space-y-5"
+        >
+          <Card>
             <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <CardTitle className="text-base text-white">
+                  <CardTitle className="text-base text-[#F4F7FC]">
                     Execution Plan Preview
                   </CardTitle>
                   <Badge variant="default" className="font-mono">
@@ -468,7 +535,7 @@ export default function CommandCenterPage() {
             onSafeRetry={handleSafeRetry}
             retrying={retrying}
           />
-        </div>
+        </motion.div>
       )}
     </div>
   );

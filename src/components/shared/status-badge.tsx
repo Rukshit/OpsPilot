@@ -10,24 +10,59 @@ import type {
 export function TransactionStatusBadge({ status }: { status: TransactionStatus }) {
   switch (status) {
     case "success":
-      return <Badge variant="success">Success</Badge>;
+      return (
+        <Badge variant="success">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#21C78A]" />
+          Success
+        </Badge>
+      );
     case "failed":
-      return <Badge variant="destructive">Failed</Badge>;
+      return (
+        <Badge variant="destructive">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#F16F75]" />
+          Failed
+        </Badge>
+      );
     case "pending":
-      return <Badge variant="warning">Pending</Badge>;
+      return (
+        <Badge variant="warning">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#F2B84B]" />
+          Pending
+        </Badge>
+      );
   }
 }
 
 export function WorkflowStatusBadge({ status }: { status: WorkflowStatus }) {
   switch (status) {
     case "completed":
-      return <Badge variant="success">Completed</Badge>;
+      return (
+        <Badge variant="success">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#21C78A]" />
+          Completed
+        </Badge>
+      );
     case "running":
-      return <Badge variant="info">Running</Badge>;
+      return (
+        <Badge variant="info">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#65B7FF]" />
+          Running
+        </Badge>
+      );
     case "waiting_for_approval":
-      return <Badge variant="warning">Waiting for Approval</Badge>;
+      return (
+        <Badge variant="warning">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#F2B84B]" />
+          Waiting for Approval
+        </Badge>
+      );
     case "failed":
-      return <Badge variant="destructive">Failed</Badge>;
+      return (
+        <Badge variant="destructive">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#F16F75]" />
+          Failed
+        </Badge>
+      );
     case "cancelled":
       return <Badge variant="secondary">Cancelled</Badge>;
     default:

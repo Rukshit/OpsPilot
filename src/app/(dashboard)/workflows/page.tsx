@@ -117,12 +117,12 @@ export default function WorkflowsPage() {
       />
 
       {error && (
-        <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-xs text-red-300">
+        <div className="rounded-xl border border-[#F16F75]/40 bg-[#F16F75]/10 p-4 text-xs text-[#F16F75]">
           {error}
         </div>
       )}
 
-      <Card className="border-slate-800/80">
+      <Card>
         <CardContent className="p-0">
           <Table>
             <TableHeader>
@@ -138,23 +138,30 @@ export default function WorkflowsPage() {
             <TableBody>
               {loading && workflows.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="py-10 text-center text-slate-400">
+                  <TableCell
+                    colSpan={6}
+                    className="py-10 text-center text-[#9AA9BD]"
+                  >
                     Loading workflows...
                   </TableCell>
                 </TableRow>
               ) : workflows.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="py-10 text-center text-slate-400">
-                    No persisted workflows found. Run a command in AI Command Center.
+                  <TableCell
+                    colSpan={6}
+                    className="py-10 text-center text-[#9AA9BD]"
+                  >
+                    No persisted workflows found. Run a command in AI Command
+                    Center.
                   </TableCell>
                 </TableRow>
               ) : (
                 workflows.map((wf) => (
                   <TableRow key={wf.id}>
-                    <TableCell className="max-w-md truncate font-medium text-white">
+                    <TableCell className="max-w-md truncate font-medium text-[#F4F7FC]">
                       {wf.original_instruction}
                     </TableCell>
-                    <TableCell className="font-mono text-[11px] text-slate-300">
+                    <TableCell className="font-mono text-[11px] text-[#9AA9BD]">
                       {wf.intent}
                     </TableCell>
                     <TableCell>
@@ -171,13 +178,13 @@ export default function WorkflowsPage() {
                     <TableCell>
                       <WorkflowStatusBadge status={wf.status} />
                     </TableCell>
-                    <TableCell className="text-[11px] text-slate-400">
+                    <TableCell className="text-[11px] text-[#9AA9BD] tabular-nums">
                       {new Date(wf.created_at).toLocaleString("en-IN")}
                     </TableCell>
                     <TableCell className="text-right">
                       <Link
                         href={`/workflows/${wf.id}`}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-blue-400 hover:text-blue-300"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[#65B7FF] hover:text-[#3985FF]"
                       >
                         Open DAG <ArrowUpRight className="h-3.5 w-3.5" />
                       </Link>

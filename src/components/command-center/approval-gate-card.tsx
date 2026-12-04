@@ -1,9 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { ShieldAlert, CheckCircle2, XCircle, ArrowUpRight } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ApprovalStatusBadge, RoleBadge } from "@/components/shared/status-badge";
 import { formatINR } from "@/lib/utils";
 import type { ApprovalRecord, Profile } from "@/types/opspilot";
@@ -21,6 +23,9 @@ export function ApprovalGateCard({
   onDecide,
   deciding = false,
 }: ApprovalGateCardProps) {
+  const [confirmAction, setConfirmAction] = useState<
+    "approved" | "rejected" | null
+  >(null);
   const preview = approval.preview_payload;
   const isSelfRequest = currentUser?.id === approval.requested_by;
   const isAdmin = currentUser?.role === "admin";
@@ -28,11 +33,11 @@ export function ApprovalGateCard({
     approval.status === "pending" && isAdmin && !isSelfRequest && Boolean(onDecide);
 
   return (
-    <Card className="border-amber-500/40 bg-amber-950/15">
+    <Card className="border-[#F2B84B]/40 bg-gradient-to-b from-[#1a1814]/80 to-[#101725]/95">
       <CardHeader className="pb-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <CardTitle className="flex items-center gap-2 text-amber-200">
-            <ShieldAlert className="h-4 w-4 text-amber-400" />
+          <CardTitle className="flex items-center gap-2 text-[#F2B84B]">
+            <ShieldAlert className="h-4 w-4" />
             Sensitive Operation Approval Gate
           </CardTitle>
           <ApprovalStatusBadge status={approval.status} />
@@ -40,28 +45,28 @@ export function ApprovalGateCard({
       </CardHeader>
       <CardContent className="space-y-4 text-xs">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
-            <p className="text-slate-400">Proposed Operation</p>
-            <p className="mt-1 font-mono font-semibold text-white">
+          <div className="rounded-xl border border-[#6592D6]/15 bg-[#080B12]/70 p-3.5">
+            <p className="text-[#9AA9BD]">Proposed Operation</p>
+            <p className="mt-1 font-mono font-semibold text-[#F4F7FC]">
               {preview.operation}
             </p>
           </div>
-          <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
-            <p className="text-slate-400">Affected Transactions</p>
-            <p className="mt-1 text-lg font-semibold text-white">
+          <div className="rounded-xl border border-[#6592D6]/15 bg-[#080B12]/70 p-3.5">
+            <p className="text-[#9AA9BD]">Affected Transactions</p>
+            <p className="mt-1 text-lg font-semibold text-[#F4F7FC] tabular-nums">
               {preview.affected_count}
             </p>
           </div>
-          <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
-            <p className="text-slate-400">Total Exposure (INR)</p>
-            <p className="mt-1 text-lg font-semibold text-amber-300">
+          <div className="rounded-xl border border-[#6592D6]/15 bg-[#080B12]/70 p-3.5">
+            <p className="text-[#9AA9BD]">Total Exposure (INR)</p>
+            <p className="mt-1 text-lg font-semibold text-[#F2B84B] tabular-nums">
               {formatINR(preview.total_amount)}
             </p>
           </div>
-          <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
-            <p className="text-slate-400">Requested By</p>
+          <div className="rounded-xl border border-[#6592D6]/15 bg-[#080B12]/70 p-3.5">
+            <p className="text-[#9AA9BD]">Requested By</p>
             <div className="mt-1 flex items-center gap-2">
-              <span className="truncate font-medium text-slate-200">
+              <span className="truncate font-medium text-[#F4F7FC]">
                 {preview.requester_email}
               </span>
               <RoleBadge role={preview.requester_role} />
@@ -69,12 +74,15 @@ export function ApprovalGateCard({
           </div>
         </div>
 
-        <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3 text-slate-300">
-          <span className="font-semibold text-slate-200">Eligibility Policy: </span>
+        <div className="rounded-xl border border-[#6592D6]/15 bg-[#080B12]/70 p-3.5 text-[#9AA9BD]">
+          <span className="font-semibold text-[#F4F7FC]">
+            Eligibility Policy:{" "}
+          </span>
           {preview.eligibility_summary}
           {preview.eligible_transaction_refs?.length > 0 && (
-            <p className="mt-1.5 font-mono text-[11px] text-slate-400">
-              Sample refs: {preview.eligible_transaction_refs.slice(0, 8).join(", ")}
+            <p className="mt-1.5 font-mono text-[11px] text-[#65B7FF]">
+              Sample refs:{" "}
+              {preview.eligible_transaction_refs.slice(0, 8).join(", ")}
               {preview.eligible_transaction_refs.length > 8
                 ? ` (+${preview.eligible_transaction_refs.length - 8} more)`
                 : ""}
@@ -85,25 +93,25 @@ export function ApprovalGateCard({
         {approval.status === "pending" && (
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
             {isSelfRequest ? (
-              <p className="text-xs text-amber-300">
+              <p className="text-xs text-[#F2B84B]">
                 Separation-of-duties policy: You requested this action, so a
                 different Admin account must approve it on the{" "}
                 <Link
                   href="/approvals"
-                  className="underline hover:text-amber-200"
+                  className="underline hover:text-[#F4F7FC]"
                 >
                   Approvals
                 </Link>{" "}
                 page.
               </p>
             ) : !isAdmin ? (
-              <p className="text-xs text-amber-300">
+              <p className="text-xs text-[#F2B84B]">
                 Only an Admin user (different from the requester) can authorize
                 this operation.
               </p>
             ) : (
-              <p className="text-xs text-slate-300">
-                Review the scope above and confirm to execute simulated retries.
+              <p className="text-xs text-[#9AA9BD]">
+                Review exposure and confirm before executing simulated retries.
               </p>
             )}
 
@@ -119,7 +127,7 @@ export function ApprovalGateCard({
                     variant="destructive"
                     size="sm"
                     disabled={deciding}
-                    onClick={() => onDecide?.("rejected")}
+                    onClick={() => setConfirmAction("rejected")}
                   >
                     <XCircle className="h-3.5 w-3.5" />
                     Reject
@@ -128,7 +136,7 @@ export function ApprovalGateCard({
                     variant="success"
                     size="sm"
                     disabled={deciding}
-                    onClick={() => onDecide?.("approved")}
+                    onClick={() => setConfirmAction("approved")}
                   >
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     Approve & Execute
@@ -139,6 +147,33 @@ export function ApprovalGateCard({
           </div>
         )}
       </CardContent>
+
+      <ConfirmDialog
+        open={confirmAction !== null}
+        title={
+          confirmAction === "approved"
+            ? "Confirm Sensitive Retry Execution"
+            : "Confirm Approval Rejection"
+        }
+        description={
+          confirmAction === "approved"
+            ? `Authorize simulated retry for ${preview.affected_count} eligible failed transactions totaling ${formatINR(preview.total_amount)}?`
+            : "Rejecting will permanently cancel this pending workflow and log the decision in the audit trail."
+        }
+        confirmLabel={
+          confirmAction === "approved"
+            ? "Confirm & Execute"
+            : "Confirm Rejection"
+        }
+        confirmVariant={confirmAction === "approved" ? "success" : "destructive"}
+        loading={deciding}
+        onCancel={() => setConfirmAction(null)}
+        onConfirm={() => {
+          const act = confirmAction;
+          setConfirmAction(null);
+          if (act) onDecide?.(act);
+        }}
+      />
     </Card>
   );
 }
